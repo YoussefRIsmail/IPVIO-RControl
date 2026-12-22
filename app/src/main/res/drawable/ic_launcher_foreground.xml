@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Signal arcs -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M42,35 A16,16 0 0,1 66,35"
+        android:strokeWidth="3.5"
+        android:strokeColor="#34D399"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M35,28 A26,26 0 0,1 73,28"
+        android:strokeWidth="3"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round" />
+    <!-- Remote body -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M42,40 L66,40 A8,8 0 0,1 74,48 L74,76 A8,8 0 0,1 66,84 L42,84 A8,8 0 0,1 34,76 L34,48 A8,8 0 0,1 42,40 Z"
+        android:strokeWidth="2.5"
+        android:strokeColor="#94A3B8" />
+    <!-- D-pad ring -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M54,48 A10,10 0 1,1 53.99,48 Z"
+        android:strokeWidth="2"
+        android:strokeColor="#38BDF8" />
+    <!-- OK dot -->
+    <path
+        android:fillColor="#34D399"
+        android:pathData="M54,54.5 A3.5,3.5 0 1,1 53.99,54.5 Z" />
+    <!-- Bottom buttons -->
+    <path
+        android:fillColor="#64748B"
+        android:pathData="M44,74 A2.5,2.5 0 1,1 43.99,74 Z" />
+    <path
+        android:fillColor="#64748B"
+        android:pathData="M54,74 A2.5,2.5 0 1,1 53.99,74 Z" />
+    <path
+        android:fillColor="#64748B"
+        android:pathData="M64,74 A2.5,2.5 0 1,1 63.99,74 Z" />
+</vector>
