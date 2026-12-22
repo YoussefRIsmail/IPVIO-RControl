@@ -30,20 +30,20 @@ jobs:
         run: gradle assembleDebug --no-daemon
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk IPVIO-RControl-v1.0.0.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk IPVIO-RControl-v1.1.0.apk
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: IPVIO-RControl-v1.0.0
-          path: IPVIO-RControl-v1.0.0.apk
+          name: IPVIO-RControl-v1.1.0
+          path: IPVIO-RControl-v1.1.0.apk
 
       - name: Publish Direct Download Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v1.0.0 --cleanup-tag -y 2>/dev/null || true
-          gh release create v1.0.0 IPVIO-RControl-v1.0.0.apk \
-            --title "IPVIO RControl v1.0.0" \
-            --notes "Offline-first native Android remote control for IPVIO TV (Kotlin + Jetpack Compose + Material 3)." \
+          gh release delete v1.1.0 --cleanup-tag -y 2>/dev/null || true
+          gh release create v1.1.0 IPVIO-RControl-v1.1.0.apk \
+            --title "IPVIO RControl v1.1.0" \
+            --notes "Fixed RTL D-pad left/right arrow direction, fixed VOL/Pause/Stop/404 buttons against real IPVIO API, added existing TV playlists manager, and added movie categories + full title metadata sheet." \
             --latest

@@ -31,6 +31,11 @@ enum class AppLanguage(val code: String) {
     }
 }
 
+/**
+ * Verified wire keys supported by the IPVIO TV HTTP server (/api/key?k=...).
+ * Note: Volume uses /api/ctl?c=vol&v=1|-1, Stop uses /api/ctl?c=stop,
+ * and Pause during active playback uses /api/ctl?c=pause.
+ */
 enum class RemoteKey(val wire: String) {
     UP("up"),
     DOWN("down"),
@@ -38,12 +43,8 @@ enum class RemoteKey(val wire: String) {
     RIGHT("right"),
     OK("ok"),
     BACK("back"),
-    HOME("home"),
-    MENU("menu"),
     PLAY_PAUSE("playpause"),
     MUTE("mute"),
-    VOL_UP("volup"),
-    VOL_DOWN("voldown"),
     CH_UP("chup"),
     CH_DOWN("chdown"),
     LIVE("live"),
@@ -102,8 +103,36 @@ data class MediaItem(
     val group: String = "",
     val poster: String = "",
     val rating: Double = 0.0,
-    val kind: String = "movie",
+    val kind: String = "m",
+    val isFav: Boolean = false,
     val nowPlaying: String = ""
+)
+
+data class TitleInfo(
+    val id: String,
+    val title: String,
+    val kind: String = "m",
+    val year: Int = 0,
+    val poster: String = "",
+    val backdrop: String = "",
+    val overview: String = "",
+    val rating: Double = 0.0,
+    val genres: List<String> = emptyList(),
+    val runtimeMin: Int = 0,
+    val pct: Int = 0,
+    val season: Int = 0,
+    val episode: Int = 0
+)
+
+data class EpisodeItem(
+    val season: Int,
+    val episode: Int,
+    val title: String
+)
+
+data class CategoryItem(
+    val group: String,
+    val count: Int = 0
 )
 
 data class SearchResponse(
@@ -130,7 +159,9 @@ data class PlaylistItem(
     val name: String,
     val host: String = "",
     val activeOnTv: Boolean = false,
-    val isXtream: Boolean = false
+    val isXtream: Boolean = false,
+    val server: String = "",
+    val user: String = ""
 )
 
 sealed class ApiResult<out T> {

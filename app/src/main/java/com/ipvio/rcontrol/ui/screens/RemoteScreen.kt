@@ -22,23 +22,22 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowLeft
+import androidx.compose.material.icons.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,8 +45,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ipvio.rcontrol.data.ColourKeysConfig
@@ -108,109 +109,122 @@ fun RemoteScreen(
 
         Spacer(modifier = Modifier.height(22.dp))
 
-        // Main ergonomic control zone: VOL | D-Pad | CH
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            RockerPill(
-                label = "VOL",
-                onUp = { press(RemoteKey.VOL_UP) },
-                onDown = { press(RemoteKey.VOL_DOWN) }
-            )
-
-            // Circular D-Pad
-            Box(
-                modifier = Modifier
-                    .size(214.dp)
-                    .clip(CircleShape)
-                    .background(colors.surface)
-                    .border(1.dp, colors.surfaceBorder, CircleShape),
-                contentAlignment = Alignment.Center
+        // Pin physical remote control zone to LTR so Left/Right arrows & VOL/CH NEVER reverse in Arabic
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                DPadIconButton(
-                    icon = Icons.Rounded.KeyboardArrowUp,
-                    contentDescription = "Up",
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 10.dp),
-                    onClick = { press(RemoteKey.UP) }
-                )
-                DPadIconButton(
-                    icon = Icons.Rounded.KeyboardArrowDown,
-                    contentDescription = "Down",
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 10.dp),
-                    onClick = { press(RemoteKey.DOWN) }
-                )
-                DPadIconButton(
-                    icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
-                    contentDescription = "Left",
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = 10.dp),
-                    onClick = { press(RemoteKey.LEFT) }
-                )
-                DPadIconButton(
-                    icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = "Right",
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 10.dp),
-                    onClick = { press(RemoteKey.RIGHT) }
+                // Real IPVIO volume uses /api/ctl?c=vol&v=1 / -1
+                RockerPill(
+                    label = "VOL",
+                    onUp = { ctl("vol", "1") },
+                    onDown = { ctl("vol", "-1") }
                 )
 
-                // Center OK button
+                // Circular D-Pad (strictly physical LTR orientation)
                 Box(
                     modifier = Modifier
-                        .size(76.dp)
+                        .size(214.dp)
                         .clip(CircleShape)
-                        .background(colors.surfaceElevated)
-                        .border(1.5.dp, colors.accent.copy(alpha = 0.55f), CircleShape)
-                        .combinedClickable(
-                            onClick = { press(RemoteKey.OK, false) },
-                            onLongClick = { press(RemoteKey.OK, true) }
-                        ),
+                        .background(colors.surface)
+                        .border(1.dp, colors.surfaceBorder, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "OK",
-                        color = colors.textPrimary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp
+                    DPadIconButton(
+                        icon = Icons.Rounded.KeyboardArrowUp,
+                        contentDescription = "Up",
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 10.dp),
+                        onClick = { press(RemoteKey.UP) }
                     )
-                }
-            }
+                    DPadIconButton(
+                        icon = Icons.Rounded.KeyboardArrowDown,
+                        contentDescription = "Down",
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 10.dp),
+                        onClick = { press(RemoteKey.DOWN) }
+                    )
+                    DPadIconButton(
+                        icon = Icons.Rounded.KeyboardArrowLeft,
+                        contentDescription = "Left",
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .padding(start = 10.dp),
+                        onClick = { press(RemoteKey.LEFT) }
+                    )
+                    DPadIconButton(
+                        icon = Icons.Rounded.KeyboardArrowRight,
+                        contentDescription = "Right",
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .padding(end = 10.dp),
+                        onClick = { press(RemoteKey.RIGHT) }
+                    )
 
-            RockerPill(
-                label = "CH",
-                onUp = { press(RemoteKey.CH_UP) },
-                onDown = { press(RemoteKey.CH_DOWN) }
-            )
+                    // Center OK button
+                    Box(
+                        modifier = Modifier
+                            .size(76.dp)
+                            .clip(CircleShape)
+                            .background(colors.surfaceElevated)
+                            .border(1.5.dp, colors.accent.copy(alpha = 0.55f), CircleShape)
+                            .combinedClickable(
+                                onClick = { press(RemoteKey.OK, false) },
+                                onLongClick = { press(RemoteKey.OK, true) }
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "OK",
+                            color = colors.textPrimary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp
+                        )
+                    }
+                }
+
+                RockerPill(
+                    label = "CH",
+                    onUp = { press(RemoteKey.CH_UP) },
+                    onDown = { press(RemoteKey.CH_DOWN) }
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(22.dp))
 
-        // Core utility row: Back / Play-Pause / Mute / Home / Menu
+        // Only verified IPVIO actions (removed dead HOME/MENU keys that caused errors)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            CircleActionButton(Icons.AutoMirrored.Rounded.ArrowBack, strings.back) { press(RemoteKey.BACK) }
-            CircleActionButton(
-                icon = Icons.Rounded.Home,
-                contentDescription = "Home"
-            ) { press(RemoteKey.HOME) }
-            CircleActionButton(
+            LabeledActionButton(
+                icon = Icons.Rounded.ArrowBack,
+                label = strings.back,
+                onClick = { press(RemoteKey.BACK) }
+            )
+            LabeledActionButton(
                 icon = if (playback.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                contentDescription = strings.playPause,
-                highlighted = true
-            ) { press(RemoteKey.PLAY_PAUSE) }
-            CircleActionButton(Icons.Rounded.Menu, "Menu") { press(RemoteKey.MENU) }
-            CircleActionButton(Icons.AutoMirrored.Rounded.VolumeOff, strings.mute) { press(RemoteKey.MUTE) }
+                label = strings.playPause,
+                highlighted = true,
+                onClick = { press(RemoteKey.PLAY_PAUSE) }
+            )
+            LabeledActionButton(
+                icon = Icons.Rounded.Stop,
+                label = strings.stop,
+                danger = playback.active,
+                onClick = { ctl("stop") }
+            )
+            LabeledActionButton(
+                icon = Icons.Rounded.VolumeOff,
+                label = strings.mute,
+                onClick = { press(RemoteKey.MUTE) }
+            )
         }
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -224,42 +238,44 @@ fun RemoteScreen(
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.padding(bottom = 10.dp)
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                ColorKeyButton(
-                    color = colors.keyRed,
-                    tapLabel = colourKeys.red.tapLabel.ifBlank { strings.notSet },
-                    holdLabel = colourKeys.red.holdLabel,
-                    holdPrefix = strings.holdPrefix,
-                    onTap = { press(RemoteKey.RED, false) },
-                    onHold = { press(RemoteKey.RED, true) }
-                )
-                ColorKeyButton(
-                    color = colors.keyGreen,
-                    tapLabel = colourKeys.green.tapLabel.ifBlank { strings.notSet },
-                    holdLabel = colourKeys.green.holdLabel,
-                    holdPrefix = strings.holdPrefix,
-                    onTap = { press(RemoteKey.GREEN, false) },
-                    onHold = { press(RemoteKey.GREEN, true) }
-                )
-                ColorKeyButton(
-                    color = colors.keyYellow,
-                    tapLabel = colourKeys.yellow.tapLabel.ifBlank { strings.notSet },
-                    holdLabel = colourKeys.yellow.holdLabel,
-                    holdPrefix = strings.holdPrefix,
-                    onTap = { press(RemoteKey.YELLOW, false) },
-                    onHold = { press(RemoteKey.YELLOW, true) }
-                )
-                ColorKeyButton(
-                    color = colors.keyBlue,
-                    tapLabel = colourKeys.blue.tapLabel.ifBlank { strings.notSet },
-                    holdLabel = colourKeys.blue.holdLabel,
-                    holdPrefix = strings.holdPrefix,
-                    onTap = { press(RemoteKey.BLUE, false) },
-                    onHold = { press(RemoteKey.BLUE, true) }
-                )
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    ColorKeyButton(
+                        color = colors.keyRed,
+                        tapLabel = colourKeys.red.tapLabel.ifBlank { strings.notSet },
+                        holdLabel = colourKeys.red.holdLabel,
+                        holdPrefix = strings.holdPrefix,
+                        onTap = { press(RemoteKey.RED, false) },
+                        onHold = { press(RemoteKey.RED, true) }
+                    )
+                    ColorKeyButton(
+                        color = colors.keyGreen,
+                        tapLabel = colourKeys.green.tapLabel.ifBlank { strings.notSet },
+                        holdLabel = colourKeys.green.holdLabel,
+                        holdPrefix = strings.holdPrefix,
+                        onTap = { press(RemoteKey.GREEN, false) },
+                        onHold = { press(RemoteKey.GREEN, true) }
+                    )
+                    ColorKeyButton(
+                        color = colors.keyYellow,
+                        tapLabel = colourKeys.yellow.tapLabel.ifBlank { strings.notSet },
+                        holdLabel = colourKeys.yellow.holdLabel,
+                        holdPrefix = strings.holdPrefix,
+                        onTap = { press(RemoteKey.YELLOW, false) },
+                        onHold = { press(RemoteKey.YELLOW, true) }
+                    )
+                    ColorKeyButton(
+                        color = colors.keyBlue,
+                        tapLabel = colourKeys.blue.tapLabel.ifBlank { strings.notSet },
+                        holdLabel = colourKeys.blue.holdLabel,
+                        holdPrefix = strings.holdPrefix,
+                        onTap = { press(RemoteKey.BLUE, false) },
+                        onHold = { press(RemoteKey.BLUE, true) }
+                    )
+                }
             }
         }
 
@@ -375,37 +391,59 @@ private fun DPadIconButton(
             imageVector = icon,
             contentDescription = contentDescription,
             tint = colors.textPrimary,
-            modifier = Modifier.size(30.dp)
+            modifier = Modifier.size(32.dp)
         )
     }
 }
 
 @Composable
-private fun CircleActionButton(
+private fun LabeledActionButton(
     icon: ImageVector,
-    contentDescription: String,
+    label: String,
     highlighted: Boolean = false,
+    danger: Boolean = false,
     onClick: () -> Unit
 ) {
     val colors = RControlTheme.colors
-    Box(
-        modifier = Modifier
-            .size(54.dp)
-            .clip(CircleShape)
-            .background(if (highlighted) colors.accentSoft else colors.surface)
-            .border(
-                width = 1.dp,
-                color = if (highlighted) colors.accent.copy(alpha = 0.55f) else colors.surfaceBorder,
-                shape = CircleShape
+    val bg = when {
+        highlighted -> colors.accentSoft
+        danger -> colors.danger.copy(alpha = 0.14f)
+        else -> colors.surface
+    }
+    val border = when {
+        highlighted -> colors.accent.copy(alpha = 0.55f)
+        danger -> colors.danger.copy(alpha = 0.45f)
+        else -> colors.surfaceBorder
+    }
+    val tint = when {
+        highlighted -> colors.accent
+        danger -> colors.danger
+        else -> colors.textPrimary
+    }
+
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(
+            modifier = Modifier
+                .size(54.dp)
+                .clip(CircleShape)
+                .background(bg)
+                .border(1.dp, border, CircleShape)
+                .clickable(onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = tint,
+                modifier = Modifier.size(24.dp)
             )
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = if (highlighted) colors.accent else colors.textPrimary,
-            modifier = Modifier.size(24.dp)
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = label,
+            color = colors.textMuted,
+            fontSize = 11.sp,
+            maxLines = 1
         )
     }
 }
@@ -529,44 +567,46 @@ private fun NowPlayingCard(
             trackColor = colors.surfaceElevated
         )
         Spacer(modifier = Modifier.height(10.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            SmallControlBtn(label = "-30s") { onSeek(-30) }
-            SmallControlBtn(label = "-10s") { onSeek(-10) }
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(colors.accent)
-                    .clickable(onClick = onPlayPause),
-                contentAlignment = Alignment.Center
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = if (playback.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = strings.playPause,
-                    tint = Color(0xFF06131C),
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-            SmallControlBtn(label = "+10s") { onSeek(10) }
-            SmallControlBtn(label = "+30s") { onSeek(30) }
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(colors.danger.copy(alpha = 0.16f))
-                    .clickable(onClick = onStop),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Stop,
-                    contentDescription = "Stop",
-                    tint = colors.danger,
-                    modifier = Modifier.size(18.dp)
-                )
+                SmallControlBtn(label = "-30s") { onSeek(-30) }
+                SmallControlBtn(label = "-10s") { onSeek(-10) }
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(colors.accent)
+                        .clickable(onClick = onPlayPause),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = if (playback.playing) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                        contentDescription = strings.playPause,
+                        tint = Color(0xFF06131C),
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                SmallControlBtn(label = "+10s") { onSeek(10) }
+                SmallControlBtn(label = "+30s") { onSeek(30) }
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(colors.danger.copy(alpha = 0.16f))
+                        .clickable(onClick = onStop),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Stop,
+                        contentDescription = strings.stop,
+                        tint = colors.danger,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
             }
         }
     }

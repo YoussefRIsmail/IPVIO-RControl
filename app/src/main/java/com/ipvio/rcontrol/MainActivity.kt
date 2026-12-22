@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.Radar
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsRemote
 import androidx.compose.material3.Icon
@@ -35,6 +35,7 @@ import com.ipvio.rcontrol.ui.components.PinEntryDialog
 import com.ipvio.rcontrol.ui.components.TopStatusBar
 import com.ipvio.rcontrol.ui.i18n.resolveStrings
 import com.ipvio.rcontrol.ui.screens.ConnectScreen
+import com.ipvio.rcontrol.ui.screens.MediaDetailSheet
 import com.ipvio.rcontrol.ui.screens.RemoteScreen
 import com.ipvio.rcontrol.ui.screens.SearchScreen
 import com.ipvio.rcontrol.ui.screens.SettingsScreen
@@ -93,25 +94,25 @@ private fun RControlScaffold(viewModel: RemoteViewModel) {
                     selected = state.activeTab == AppTab.REMOTE,
                     onClick = { viewModel.selectTab(AppTab.REMOTE) },
                     icon = { Icon(Icons.Rounded.SettingsRemote, contentDescription = strings.tabRemote) },
-                    label = { Text(strings.tabRemote) }
+                    label = { Text(strings.tabRemote, maxLines = 1) }
                 )
                 NavigationBarItem(
                     selected = state.activeTab == AppTab.SEARCH,
                     onClick = { viewModel.selectTab(AppTab.SEARCH) },
-                    icon = { Icon(Icons.Rounded.Search, contentDescription = strings.tabSearch) },
-                    label = { Text(strings.tabSearch) }
+                    icon = { Icon(Icons.Rounded.Movie, contentDescription = strings.tabSearch) },
+                    label = { Text(strings.movies, maxLines = 1) }
                 )
                 NavigationBarItem(
                     selected = state.activeTab == AppTab.CONNECT,
                     onClick = { viewModel.selectTab(AppTab.CONNECT) },
                     icon = { Icon(Icons.Rounded.Radar, contentDescription = strings.tabConnect) },
-                    label = { Text(strings.tabConnect) }
+                    label = { Text(strings.tabConnect, maxLines = 1) }
                 )
                 NavigationBarItem(
                     selected = state.activeTab == AppTab.SETTINGS,
                     onClick = { viewModel.selectTab(AppTab.SETTINGS) },
                     icon = { Icon(Icons.Rounded.Settings, contentDescription = strings.tabSettings) },
-                    label = { Text(strings.tabSettings) }
+                    label = { Text(strings.tabSettings, maxLines = 1) }
                 )
             }
         }
@@ -149,10 +150,16 @@ private fun RControlScaffold(viewModel: RemoteViewModel) {
                         filter = state.searchFilter,
                         loading = state.searchLoading,
                         response = state.searchResponse,
+                        movieCategories = state.movieCategories,
+                        browseCategory = state.browseCategory,
+                        browseItems = state.browseItems,
+                        browseLoading = state.browseLoading,
                         strings = strings,
                         onQueryChange = viewModel::onSearchQueryChange,
                         onFilterChange = viewModel::setSearchFilter,
-                        onPlay = viewModel::playMedia
+                        onOpenCategory = viewModel::openMovieCategory,
+                        onOpenDetail = viewModel::openMediaDetail,
+                        onQuickPlay = { item -> viewModel.playMedia(item) }
                     )
                     AppTab.CONNECT -> ConnectScreen(
                         discoveredDevices = state.discoveredDevices,
@@ -177,11 +184,17 @@ private fun RControlScaffold(viewModel: RemoteViewModel) {
                     )
                     AppTab.SETTINGS -> SettingsScreen(
                         connectedDevice = state.connectedDevice,
+                        playlists = state.playlists,
+                        playlistsLoading = state.playlistsLoading,
                         autoConnect = state.autoConnect,
                         hapticsEnabled = state.hapticsEnabled,
                         themeMode = state.themeMode,
                         appLanguage = state.appLanguage,
                         strings = strings,
+                        onRefreshPlaylists = viewModel::loadPlaylists,
+                        onSetActivePlaylist = viewModel::setMainPlaylist,
+                        onRenamePlaylist = viewModel::renamePlaylist,
+                        onDeletePlaylist = viewModel::deletePlaylist,
                         onAutoConnectChange = viewModel::setAutoConnect,
                         onHapticsChange = viewModel::setHapticsEnabled,
                         onThemeChange = viewModel::setThemeMode,
@@ -199,6 +212,22 @@ private fun RControlScaffold(viewModel: RemoteViewModel) {
                 }
             }
         }
+    }
+
+    state.selectedItem?.let { item ->
+        MediaDetailSheet(
+            item = item,
+            info = state.selectedInfo,
+            episodes = state.selectedEpisodes,
+            loading = state.detailLoading,
+            strings = strings,
+            onDismiss = viewModel::closeMediaDetail,
+            onPlay = { season, episode ->
+                viewModel.playMedia(item, season, episode)
+                viewModel.closeMediaDetail()
+            },
+            onToggleFav = { viewModel.toggleFavorite(item.id) }
+        )
     }
 
     if (state.showPinDialog) {

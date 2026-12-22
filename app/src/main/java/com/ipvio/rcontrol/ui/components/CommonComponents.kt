@@ -33,6 +33,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,9 +42,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ipvio.rcontrol.data.ConnectionState
@@ -84,72 +87,74 @@ fun TopStatusBar(
         angle
     } else 0f
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        // Subtle clickable status pill
+    // Keep top status bar cleanly ordered LTR so IP:port and latency never reverse
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(colors.surface)
-                .border(1.dp, colors.surfaceBorder, RoundedCornerShape(50))
-                .clickable(onClick = onStatusClick)
-                .padding(horizontal = 12.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Box(
+            Row(
                 modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(dotColor)
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = if (!deviceLabel.isNullOrBlank() && connectionState == ConnectionState.CONNECTED) {
-                    deviceLabel
-                } else {
-                    statusText
-                },
-                color = colors.textPrimary,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (connectionState == ConnectionState.CONNECTED && latencyMs > 0) {
+                    .clip(RoundedCornerShape(50))
+                    .background(colors.surface)
+                    .border(1.dp, colors.surfaceBorder, RoundedCornerShape(50))
+                    .clickable(onClick = onStatusClick)
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(dotColor)
+                )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "${latencyMs}ms",
-                    color = colors.textMuted,
-                    fontSize = 11.sp
+                    text = if (!deviceLabel.isNullOrBlank() && connectionState == ConnectionState.CONNECTED) {
+                        deviceLabel
+                    } else {
+                        statusText
+                    },
+                    color = colors.textPrimary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
+                if (connectionState == ConnectionState.CONNECTED && latencyMs > 0) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "${latencyMs}ms",
+                        color = colors.textMuted,
+                        fontSize = 11.sp
+                    )
+                }
             }
-        }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = strings.appName,
-                color = colors.textSecondary,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            IconButton(
-                onClick = onRescan,
-                modifier = Modifier.size(36.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Refresh,
-                    contentDescription = strings.scanNetwork,
-                    tint = if (isScanning) colors.accent else colors.textSecondary,
-                    modifier = Modifier
-                        .size(20.dp)
-                        .rotate(spin)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = strings.appName,
+                    color = colors.textSecondary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold
                 )
+                Spacer(modifier = Modifier.width(4.dp))
+                IconButton(
+                    onClick = onRescan,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Refresh,
+                        contentDescription = strings.scanNetwork,
+                        tint = if (isScanning) colors.accent else colors.textSecondary,
+                        modifier = Modifier
+                            .size(20.dp)
+                            .rotate(spin)
+                    )
+                }
             }
         }
     }
